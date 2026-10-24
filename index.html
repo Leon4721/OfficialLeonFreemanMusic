@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Leon Freeman — Official</title>
@@ -511,15 +512,22 @@ const srcs={
 };
 let ytMode='uploads'; // 'live' shows your current stream; 'uploads' shows your latest videos (works when you're offline)
 const keys={Twitch:'twitch',Kick:'kick',YouTube:'youtube'};
+/* Twitch will not play in a window smaller than 400x300 (phones are smaller). So draw it at 534x300 and scale it down to fit. */
+const TW_W=534,TW_H=300;let twRO=null;
+function fitTwitch(f){
+  f.style.right='auto';f.style.bottom='auto';f.style.maxWidth='none';f.style.transformOrigin='0 0';
+  const fit=()=>{const w=screen.clientWidth;if(w<TW_W){f.style.width=TW_W+'px';f.style.height=TW_H+'px';f.style.transform='scale('+(w/TW_W)+')'}else{f.style.width='100%';f.style.height='100%';f.style.transform='none'}};
+  fit();if(window.ResizeObserver){twRO=new ResizeObserver(fit);twRO.observe(screen)}
+}
 function show(name){
-  noiseOn=false;screen.innerHTML='';
+  noiseOn=false;if(twRO){twRO.disconnect();twRO=null}screen.innerHTML='';
   const ol=$('#openlink');if(ol){ol.href=pages[name];ol.textContent='Watch on '+name+' ↗'}
   if(typeof ytBtn!=='undefined'){ytBtn.hidden=name!=='YouTube';ytBtn.textContent=ytMode==='live'?'Latest videos':'Back to live'}
   [...tabs.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===name));
   screen.append(E('div','bug','CH 97'));
   const id=CONFIG[keys[name]];
   const needsHost=(name==='Twitch'||name==='YouTube')&&!location.hostname; // Twitch and YouTube embeds need a real domain, not a local file
-  if(id&&!needsHost){const f=E('iframe');f.src=srcs[name](id);f.allowFullscreen=true;f.allow='autoplay; fullscreen';f.title=name+' live';screen.append(f);$('#led').className='led on';$('#led').lastChild.textContent='ON AIR'}
+  if(id&&!needsHost){const f=E('iframe');f.src=srcs[name](id);f.allowFullscreen=true;f.allow='autoplay; fullscreen';f.title=name+' live';screen.append(f);if(name==='Twitch')fitTwitch(f);$('#led').className='led on';$('#led').lastChild.textContent='ON AIR'}
   else{noiseOn=true;screen.append(noise);stat();screen.append(E('div','msg',needsHost?`No signal<small>${name} only plays once this page is hosted online (e.g. GitHub Pages). Use "Watch on ${name}" for now.</small>`:`No signal<small>${name} isn't linked yet. Add the channel in CONFIG.</small>`));$('#led').className='led';$('#led').lastChild.textContent='OFF AIR'}
 }
 Object.keys(keys).forEach(n=>{const b=E('button','',n);b.dataset.n=n;b.onclick=()=>show(n);tabs.append(b)});
