@@ -506,7 +506,7 @@ const ctx=noise.getContext('2d'),img=ctx.createImageData(160,90);
 let noiseOn=false;
 function stat(){if(!noiseOn)return;for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255}ctx.putImageData(img,0,0);setTimeout(()=>{if(noiseOn&&!document.hidden)requestAnimationFrame(stat);else if(noiseOn)document.addEventListener('visibilitychange',()=>stat(),{once:true})},90)}
 const srcs={
-  Twitch:c=>`https://player.twitch.tv/?channel=${encodeURIComponent(c)}&parent=${location.hostname}&muted=true`,
+Twitch:c=>{const p=new Set([location.hostname]);try{[...(location.ancestorOrigins||[])].forEach(o=>p.add(new URL(o).hostname))}catch(e){}try{if(document.referrer)p.add(new URL(document.referrer).hostname)}catch(e){}return `https://player.twitch.tv/?channel=${encodeURIComponent(c)}&muted=true`+[...p].filter(Boolean).map(h=>`&parent=${encodeURIComponent(h)}`).join('')},
   Kick:c=>`https://player.kick.com/${encodeURIComponent(c)}`,
   YouTube:c=>ytMode==='uploads'?`https://www.youtube.com/embed/videoseries?list=UU${encodeURIComponent(c.slice(2))}`:`https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(c)}`
 };
